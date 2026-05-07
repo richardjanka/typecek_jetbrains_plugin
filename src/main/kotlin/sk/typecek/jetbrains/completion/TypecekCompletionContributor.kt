@@ -48,16 +48,31 @@ class TypecekCompletionContributor : CompletionContributor() {
 
     companion object {
         private val TYPECEK_TAGS = listOf(
-            TagCompletion("#import", "Typecek", " type import"),
+            TagCompletion("#import", "Typecek", " type import (must be first line)"),
             TagCompletion("#layout", "Typecek", " layout template"),
+            TagCompletion("/layout", "Typecek", " close layout"),
             TagCompletion("#if", "Typecek", " conditional block"),
-            TagCompletion("#each", "Typecek", " iteration block"),
-            TagCompletion("#with", "Typecek", " scoped block"),
-            TagCompletion("else", "Typecek", " conditional branch"),
+            TagCompletion("#else", "Typecek", " alternate branch"),
+            TagCompletion("#else if", "Typecek", " alternate conditional branch"),
             TagCompletion("/if", "Typecek", " close conditional"),
-            TagCompletion("/each", "Typecek", " close iteration"),
+            TagCompletion("#for", "Typecek", " iteration block"),
+            TagCompletion("#empty", "Typecek", " empty branch for #for / #with"),
+            TagCompletion("/for", "Typecek", " close iteration"),
+            TagCompletion("#with", "Typecek", " scoped block"),
             TagCompletion("/with", "Typecek", " close scoped block"),
-            TagCompletion(">", "Typecek", " partial include")
+            TagCompletion("#switch", "Typecek", " switch block"),
+            TagCompletion("#case", "Typecek", " switch case"),
+            TagCompletion("#default", "Typecek", " switch default branch"),
+            TagCompletion("/switch", "Typecek", " close switch"),
+            TagCompletion("#raw", "Typecek", " raw (unescaped) block"),
+            TagCompletion("/raw", "Typecek", " close raw block"),
+            TagCompletion(">", "Typecek", " partial include"),
+            TagCompletion("!", "Typecek", " comment"),
+            TagCompletion("@content", "Typecek", " layout content insertion point"),
+            TagCompletion("@index", "Typecek", " current loop index"),
+            TagCompletion("@first", "Typecek", " true on first iteration"),
+            TagCompletion("@last", "Typecek", " true on last iteration"),
+            TagCompletion("@length", "Typecek", " loop collection length")
         )
     }
 }

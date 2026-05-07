@@ -1,0 +1,12 @@
+Typecek File
+  TypecekCommentTag(COMMENT_TAG)
+    PsiElement(TAG_OPEN)('{{')
+    PsiElement(TAG_BANG)('!')
+    PsiWhiteSpace(' ')
+    TypecekExpressionPath(EXPRESSION_PATH)
+      PsiElement(IDENTIFIER)('a')
+    PsiWhiteSpace(' ')
+    TypecekExpressionPath(EXPRESSION_PATH)
+      PsiElement(IDENTIFIER)('note')
+    PsiWhiteSpace(' ')
+    PsiElement(TAG_CLOSE)('}}')

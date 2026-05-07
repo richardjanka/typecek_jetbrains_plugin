@@ -2,13 +2,20 @@ package sk.typecek.jetbrains.lsp
 
 import com.intellij.execution.ExecutionException
 import com.intellij.execution.configurations.GeneralCommandLine
+import com.intellij.notification.NotificationGroupManager
+import com.intellij.notification.NotificationType
+import com.intellij.openapi.actionSystem.AnAction
+import com.intellij.openapi.actionSystem.AnActionEvent
 import com.intellij.openapi.application.PathManager
+import com.intellij.openapi.options.ShowSettingsUtil
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.vfs.VirtualFile
 import com.intellij.platform.lsp.api.ProjectWideLspServerDescriptor
 import com.intellij.platform.lsp.api.LspServerSupportProvider
 import org.eclipse.lsp4j.ConfigurationItem
 import sk.typecek.jetbrains.TypecekFileType
+import sk.typecek.jetbrains.settings.TypecekConfigurable
+import sk.typecek.jetbrains.settings.TypecekSettings
 import java.nio.file.Files
 import java.nio.file.Path
 
@@ -32,24 +39,43 @@ private class TypecekLspServerDescriptor(project: Project) : ProjectWideLspServe
 
     override fun createCommandLine(): GeneralCommandLine {
         val server = TypecekLspServerResource.extractServer()
-        val commandLine = GeneralCommandLine(TypecekNodeRuntime.resolveNode(), server.toString(), "--stdio")
+        val nodePath = TypecekNodeRuntime.resolveNode(project)
+        if (!TypecekNodeRuntime.isExecutable(nodePath)) {
+            notifyMissingNode(project, nodePath)
+            throw ExecutionException("Node.js not found at '$nodePath'. Configure it in Settings | Languages & Frameworks | Typecek.")
+        }
+        val commandLine = GeneralCommandLine(nodePath, server.toString(), "--stdio")
         project.basePath?.let { commandLine.withWorkDirectory(it) }
         return commandLine
     }
 
-    override fun getWorkspaceConfiguration(item: ConfigurationItem): Any? =
-        if (item.section == "typecek") {
-            mapOf(
-                "typecheck.enabled" to true,
-                "typecheck.debounce" to 200,
-                "completions.snippets" to false,
-                "completions.properties" to true,
-                "hover.tagHelp" to true,
-                "hover.typeInfo" to true
-            )
-        } else {
-            super.getWorkspaceConfiguration(item)
+    override fun getWorkspaceConfiguration(item: ConfigurationItem): Any? {
+        if (item.section != "typecek") return super.getWorkspaceConfiguration(item)
+        val settings = TypecekSettings.getInstance(project)
+        return mapOf(
+            "typecheck.enabled" to settings.typecheckEnabled,
+            "typecheck.debounce" to settings.typecheckDebounceMs,
+            "completions.snippets" to settings.completionsSnippets,
+            "completions.properties" to settings.completionsProperties,
+            "hover.tagHelp" to settings.hoverTagHelp,
+            "hover.typeInfo" to settings.hoverTypeInfo
+        )
+    }
+}
+
+private fun notifyMissingNode(project: Project, attemptedPath: String) {
+    val group = NotificationGroupManager.getInstance().getNotificationGroup("Typecek")
+    val notification = group.createNotification(
+        "Typecek language server requires Node.js",
+        "Could not find Node.js at '$attemptedPath'. Configure the path in Settings | Languages & Frameworks | Typecek.",
+        NotificationType.ERROR
+    )
+    notification.addAction(object : AnAction("Open Settings") {
+        override fun actionPerformed(e: AnActionEvent) {
+            ShowSettingsUtil.getInstance().showSettingsDialog(project, TypecekConfigurable::class.java)
         }
+    })
+    notification.notify(project)
 }
 
 private object TypecekLspServerResource {
@@ -71,17 +97,26 @@ private object TypecekLspServerResource {
 }
 
 private object TypecekNodeRuntime {
-    fun resolveNode(): String {
+    fun resolveNode(project: Project): String {
+        TypecekSettings.getInstance(project).nodePath
+            .takeIf { it.isNotBlank() }
+            ?.let { return it }
+
         System.getenv("TYPECEK_NODE_PATH")
-            ?.takeIf { it.isNotBlank() && Files.isExecutable(Path.of(it)) }
+            ?.takeIf { it.isNotBlank() }
             ?.let { return it }
 
         listOf(
             "/opt/homebrew/bin/node",
             "/usr/local/bin/node",
             "/usr/bin/node"
-        ).firstOrNull { Files.isExecutable(Path.of(it)) }?.let { return it }
+        ).firstOrNull { isExecutable(it) }?.let { return it }
 
         return "node"
     }
+
+    fun isExecutable(path: String): Boolean = runCatching {
+        if (path == "node") return@runCatching true
+        Files.isExecutable(Path.of(path))
+    }.getOrDefault(false)
 }

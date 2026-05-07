@@ -1,4 +1,8 @@
 <idea-plugin>
+    <id>sk.typecek.jetbrains</id>
+    <name>Typecek</name>
+    <vendor url="https://github.com/rousek/typecek">Typecek</vendor>
+
     <depends>com.intellij.modules.platform</depends>
     <depends>com.intellij.modules.lang</depends>
     <depends>com.intellij.modules.lsp</depends>
@@ -25,6 +29,10 @@
             language="Typecek"
             implementationClass="sk.typecek.jetbrains.annotator.TypecekAnnotator" />
 
+        <completion.contributor
+            language="Typecek"
+            implementationClass="sk.typecek.jetbrains.completion.TypecekCompletionContributor" />
+
         <lang.documentationProvider
             language="Typecek"
             implementationClass="sk.typecek.jetbrains.documentation.TypecekTypeDocumentationProvider" />
@@ -38,5 +46,34 @@
 
         <gotoDeclarationHandler
             implementation="sk.typecek.jetbrains.reference.TypecekGotoDeclarationHandler" />
+
+        <lang.braceMatcher
+            language="Typecek"
+            implementationClass="sk.typecek.jetbrains.highlight.TypecekBraceMatcher" />
+
+        <lang.commenter
+            language="Typecek"
+            implementationClass="sk.typecek.jetbrains.lang.TypecekCommenter" />
+
+        <lang.foldingBuilder
+            language="Typecek"
+            implementationClass="sk.typecek.jetbrains.folding.TypecekFoldingBuilder" />
+
+        <lang.psiStructureViewFactory
+            language="Typecek"
+            implementationClass="sk.typecek.jetbrains.structure.TypecekStructureViewFactory" />
+
+        <colorSettingsPage
+            implementation="sk.typecek.jetbrains.highlight.TypecekColorSettingsPage" />
+
+        <projectConfigurable
+            parentId="language"
+            displayName="Typecek"
+            id="sk.typecek.jetbrains.settings.TypecekConfigurable"
+            instance="sk.typecek.jetbrains.settings.TypecekConfigurable" />
+
+        <notificationGroup
+            id="Typecek"
+            displayType="BALLOON" />
     </extensions>
 </idea-plugin>

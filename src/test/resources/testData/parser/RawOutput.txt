@@ -1,0 +1,6 @@
+Typecek File
+  TypecekOutputTag(RAW_OUTPUT_TAG)
+    PsiElement(TAG_OPEN_RAW)('{{{')
+    TypecekExpressionPath(EXPRESSION_PATH)
+      PsiElement(IDENTIFIER)('html')
+    PsiElement(TAG_CLOSE_RAW)('}}}')

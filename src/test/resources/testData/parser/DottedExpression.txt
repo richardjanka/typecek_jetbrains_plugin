@@ -1,0 +1,12 @@
+Typecek File
+  TypecekOutputTag(OUTPUT_TAG)
+    PsiElement(TAG_OPEN)('{{')
+    PsiWhiteSpace(' ')
+    TypecekExpressionPath(EXPRESSION_PATH)
+      PsiElement(IDENTIFIER)('user')
+      PsiElement(DOT)('.')
+      PsiElement(PROPERTY)('address')
+      PsiElement(DOT)('.')
+      PsiElement(PROPERTY)('city')
+    PsiWhiteSpace(' ')
+    PsiElement(TAG_CLOSE)('}}')

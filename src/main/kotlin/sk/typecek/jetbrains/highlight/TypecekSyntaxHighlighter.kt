@@ -20,8 +20,15 @@ class TypecekSyntaxHighlighter(private val hostHighlighter: SyntaxHighlighter? =
     override fun getTokenHighlights(tokenType: IElementType): Array<TextAttributesKey> =
         when (tokenType) {
             TypecekTokenTypes.TAG_OPEN,
-            TypecekTokenTypes.TAG_CLOSE -> TEMPLATE_DELIMITER_KEYS
-            TypecekTokenTypes.DIRECTIVE -> TEMPLATE_DIRECTIVE_KEYS
+            TypecekTokenTypes.TAG_CLOSE,
+            TypecekTokenTypes.TAG_OPEN_RAW,
+            TypecekTokenTypes.TAG_CLOSE_RAW -> TEMPLATE_DELIMITER_KEYS
+            TypecekTokenTypes.DIRECTIVE,
+            TypecekTokenTypes.TAG_HASH,
+            TypecekTokenTypes.TAG_SLASH,
+            TypecekTokenTypes.TAG_GT,
+            TypecekTokenTypes.TAG_BANG,
+            TypecekTokenTypes.TAG_AT -> TEMPLATE_DIRECTIVE_KEYS
             TypecekTokenTypes.KEYWORD -> KEYWORD_KEYS
             TypecekTokenTypes.COMMENT -> COMMENT_KEYS
             TypecekTokenTypes.HTML_TAG -> HTML_TAG_KEYS

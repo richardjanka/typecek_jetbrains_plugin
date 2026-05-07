@@ -46,10 +46,24 @@ class TypecekLexer(private val hostKind: TypecekHostKind = TypecekHostKind.Plain
             return
         }
 
+        if (matches(tokenStart, "{{{")) {
+            tokenEnd = tokenStart + 3
+            tokenType = TypecekTokenTypes.TAG_OPEN_RAW
+            inTag = true
+            return
+        }
+
         if (matches(tokenStart, "{{")) {
             tokenEnd = tokenStart + 2
             tokenType = TypecekTokenTypes.TAG_OPEN
             inTag = true
+            return
+        }
+
+        if (inTag && matches(tokenStart, "}}}")) {
+            tokenEnd = tokenStart + 3
+            tokenType = TypecekTokenTypes.TAG_CLOSE_RAW
+            inTag = false
             return
         }
 
@@ -199,7 +213,7 @@ class TypecekLexer(private val hostKind: TypecekHostKind = TypecekHostKind.Plain
             val value = buffer.subSequence(tokenStart, tokenEnd).toString()
             val previous = previousNonWhitespaceChar(tokenStart)
             return when {
-                previous == '#' || previous == '/' -> TypecekTokenTypes.DIRECTIVE
+                previous == '#' || previous == '/' || previous == '@' -> TypecekTokenTypes.DIRECTIVE
                 previous == '.' -> TypecekTokenTypes.PROPERTY
                 value in TYPECEK_KEYWORDS -> TypecekTokenTypes.KEYWORD
                 else -> TypecekTokenTypes.IDENTIFIER
@@ -209,7 +223,12 @@ class TypecekLexer(private val hostKind: TypecekHostKind = TypecekHostKind.Plain
         tokenEnd = tokenStart + 1
         return when (c) {
             '.' -> TypecekTokenTypes.DOT
-            '#', '/', '>', '=', '!', '?', ':', ',', '(', ')', '[', ']', '|', '&', '+', '-', '*', '%' -> TypecekTokenTypes.OPERATOR
+            '#' -> TypecekTokenTypes.TAG_HASH
+            '/' -> TypecekTokenTypes.TAG_SLASH
+            '>' -> TypecekTokenTypes.TAG_GT
+            '!' -> TypecekTokenTypes.TAG_BANG
+            '@' -> TypecekTokenTypes.TAG_AT
+            '=', '?', ':', ',', '(', ')', '[', ']', '|', '&', '+', '-', '*', '%' -> TypecekTokenTypes.OPERATOR
             else -> TokenType.BAD_CHARACTER
         }
     }

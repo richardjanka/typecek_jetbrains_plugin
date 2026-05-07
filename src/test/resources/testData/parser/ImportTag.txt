@@ -1,0 +1,13 @@
+Typecek File
+  TypecekImportTag(IMPORT_TAG)
+    PsiElement(TAG_OPEN)('{{')
+    PsiElement(TAG_HASH)('#')
+    PsiElement(DIRECTIVE)('import')
+    PsiWhiteSpace(' ')
+    TypecekExpressionPath(EXPRESSION_PATH)
+      PsiElement(IDENTIFIER)('User')
+    PsiWhiteSpace(' ')
+    PsiElement(KEYWORD)('from')
+    PsiWhiteSpace(' ')
+    PsiElement(STRING)('"./types"')
+    PsiElement(TAG_CLOSE)('}}')

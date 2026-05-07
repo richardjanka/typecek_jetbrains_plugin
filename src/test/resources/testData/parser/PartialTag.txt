@@ -1,0 +1,7 @@
+Typecek File
+  TypecekPartialTag(PARTIAL_TAG)
+    PsiElement(TAG_OPEN)('{{')
+    PsiElement(TAG_GT)('>')
+    PsiWhiteSpace(' ')
+    PsiElement(STRING)('"footer"')
+    PsiElement(TAG_CLOSE)('}}')
