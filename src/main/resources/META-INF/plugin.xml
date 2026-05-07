@@ -1,0 +1,37 @@
+<idea-plugin>
+    <depends>com.intellij.modules.platform</depends>
+    <depends>com.intellij.modules.lang</depends>
+
+    <extensions defaultExtensionNs="com.intellij">
+        <fileType
+            name="Typecek"
+            implementationClass="sk.typecek.jetbrains.TypecekFileType"
+            fieldName="INSTANCE"
+            language="Typecek"
+            extensions="tc"
+            icon="/icons/typecek.svg" />
+
+        <lang.parserDefinition
+            language="Typecek"
+            implementationClass="sk.typecek.jetbrains.lang.TypecekParserDefinition" />
+
+        <lang.syntaxHighlighterFactory
+            language="Typecek"
+            implementationClass="sk.typecek.jetbrains.highlight.TypecekSyntaxHighlighterFactory" />
+
+        <annotator
+            language="Typecek"
+            implementationClass="sk.typecek.jetbrains.annotator.TypecekAnnotator" />
+
+        <completion.contributor
+            language="Typecek"
+            implementationClass="sk.typecek.jetbrains.completion.TypecekCompletionContributor" />
+
+        <lang.documentationProvider
+            language="Typecek"
+            implementationClass="sk.typecek.jetbrains.documentation.TypecekDocumentationProvider" />
+
+        <gotoDeclarationHandler
+            implementation="sk.typecek.jetbrains.navigation.TypecekGotoDeclarationHandler" />
+    </extensions>
+</idea-plugin>
