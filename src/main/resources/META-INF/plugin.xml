@@ -2,6 +2,7 @@
     <depends>com.intellij.modules.platform</depends>
     <depends>com.intellij.modules.lang</depends>
     <depends>com.intellij.modules.lsp</depends>
+    <depends>com.intellij.modules.javascript</depends>
 
     <extensions defaultExtensionNs="com.intellij">
         <fileType
@@ -24,7 +25,18 @@
             language="Typecek"
             implementationClass="sk.typecek.jetbrains.annotator.TypecekAnnotator" />
 
+        <lang.documentationProvider
+            language="Typecek"
+            implementationClass="sk.typecek.jetbrains.documentation.TypecekTypeDocumentationProvider" />
+
         <platform.lsp.serverSupportProvider
             implementation="sk.typecek.jetbrains.lsp.TypecekLspServerSupportProvider" />
+
+        <psi.referenceContributor
+            language="Typecek"
+            implementation="sk.typecek.jetbrains.reference.TypecekReferenceContributor" />
+
+        <gotoDeclarationHandler
+            implementation="sk.typecek.jetbrains.reference.TypecekGotoDeclarationHandler" />
     </extensions>
 </idea-plugin>

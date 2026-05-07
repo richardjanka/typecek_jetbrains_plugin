@@ -3,8 +3,9 @@ package sk.typecek.jetbrains.lang
 import com.intellij.lexer.LexerBase
 import com.intellij.psi.TokenType
 import com.intellij.psi.tree.IElementType
+import sk.typecek.jetbrains.highlight.TypecekHostKind
 
-class TypecekLexer : LexerBase() {
+class TypecekLexer(private val hostKind: TypecekHostKind = TypecekHostKind.Plain) : LexerBase() {
     private var buffer: CharSequence = ""
     private var startOffset = 0
     private var endOffset = 0
@@ -13,6 +14,7 @@ class TypecekLexer : LexerBase() {
     private var tokenType: IElementType? = null
     private var inTag = false
     private var inHtmlTag = false
+    private var inHtmlTagName = false
 
     override fun start(buffer: CharSequence, startOffset: Int, endOffset: Int, initialState: Int) {
         this.buffer = buffer
@@ -22,6 +24,7 @@ class TypecekLexer : LexerBase() {
         tokenEnd = startOffset
         inTag = initialState == 1
         inHtmlTag = initialState == 2
+        inHtmlTagName = false
         advance()
     }
 
@@ -88,6 +91,22 @@ class TypecekLexer : LexerBase() {
             return TypecekTokenTypes.COMMENT
         }
 
+        if (hostKind == TypecekHostKind.Scss && matches(tokenStart, "$")) {
+            tokenEnd = tokenStart + 1
+            while (tokenEnd < endOffset && isStyleIdentifierPart(buffer[tokenEnd])) {
+                tokenEnd++
+            }
+            return TypecekTokenTypes.IDENTIFIER
+        }
+
+        if (hostKind == TypecekHostKind.Scss && c == '@') {
+            tokenEnd = tokenStart + 1
+            while (tokenEnd < endOffset && isStyleIdentifierPart(buffer[tokenEnd])) {
+                tokenEnd++
+            }
+            return TypecekTokenTypes.KEYWORD
+        }
+
         if (c == '"' || c == '\'' || c == '`') {
             return readQuotedString(c)
         }
@@ -95,12 +114,14 @@ class TypecekLexer : LexerBase() {
         if (c == '<') {
             tokenEnd = tokenStart + 1
             inHtmlTag = true
+            inHtmlTagName = true
             return TypecekTokenTypes.HTML_TAG
         }
 
         if (inHtmlTag && c == '>') {
             tokenEnd = tokenStart + 1
             inHtmlTag = false
+            inHtmlTagName = false
             return TypecekTokenTypes.HTML_TAG
         }
 
@@ -125,14 +146,20 @@ class TypecekLexer : LexerBase() {
             val value = buffer.subSequence(tokenStart, tokenEnd).toString()
             return when {
                 value in KEYWORDS -> TypecekTokenTypes.KEYWORD
+                inHtmlTagName -> {
+                    inHtmlTagName = false
+                    TypecekTokenTypes.HTML_TAG
+                }
                 inHtmlTag -> TypecekTokenTypes.HTML_ATTRIBUTE
+                hostKind == TypecekHostKind.Scss && isLikelyStylePropertyName(tokenEnd) -> TypecekTokenTypes.PROPERTY
                 else -> TypecekTokenTypes.IDENTIFIER
             }
         }
 
         tokenEnd = tokenStart + 1
         return when (c) {
-            '#', '/', '>', '<', '=', '!', '?', ':', '.', ',', ';', '(', ')', '{', '}', '[', ']', '|', '&', '+', '-', '*', '%' -> TypecekTokenTypes.OPERATOR
+            '.' -> TypecekTokenTypes.DOT
+            '#', '/', '>', '<', '=', '!', '?', ':', ',', ';', '(', ')', '{', '}', '[', ']', '|', '&', '+', '-', '*', '%' -> TypecekTokenTypes.OPERATOR
             else -> TypecekTokenTypes.TEXT
         }
     }
@@ -164,17 +191,25 @@ class TypecekLexer : LexerBase() {
             tokenEnd = tokenStart + 1
             while (tokenEnd < endOffset) {
                 val next = buffer[tokenEnd]
-                if (!next.isLetterOrDigit() && next !in setOf('_', '$', '.', '-', ':')) {
+                if (!next.isLetterOrDigit() && next !in setOf('_', '$')) {
                     break
                 }
                 tokenEnd++
             }
-            return TypecekTokenTypes.IDENTIFIER
+            val value = buffer.subSequence(tokenStart, tokenEnd).toString()
+            val previous = previousNonWhitespaceChar(tokenStart)
+            return when {
+                previous == '#' || previous == '/' -> TypecekTokenTypes.DIRECTIVE
+                previous == '.' -> TypecekTokenTypes.PROPERTY
+                value in TYPECEK_KEYWORDS -> TypecekTokenTypes.KEYWORD
+                else -> TypecekTokenTypes.IDENTIFIER
+            }
         }
 
         tokenEnd = tokenStart + 1
         return when (c) {
-            '#', '/', '>', '=', '!', '?', ':', '.', ',', '(', ')', '[', ']', '|', '&', '+', '-', '*', '%' -> TypecekTokenTypes.OPERATOR
+            '.' -> TypecekTokenTypes.DOT
+            '#', '/', '>', '=', '!', '?', ':', ',', '(', ')', '[', ']', '|', '&', '+', '-', '*', '%' -> TypecekTokenTypes.OPERATOR
             else -> TokenType.BAD_CHARACTER
         }
     }
@@ -199,6 +234,27 @@ class TypecekLexer : LexerBase() {
 
     private fun CharSequence.getOrNull(index: Int): Char? =
         if (index in 0 until length) this[index] else null
+
+    private fun previousNonWhitespaceChar(offset: Int): Char? {
+        var current = offset - 1
+        while (current >= startOffset) {
+            val char = buffer[current]
+            if (!char.isWhitespace()) return char
+            current--
+        }
+        return null
+    }
+
+    private fun isLikelyStylePropertyName(offset: Int): Boolean {
+        var current = offset
+        while (current < endOffset && buffer[current].isWhitespace()) {
+            current++
+        }
+        return current < endOffset && buffer[current] == ':'
+    }
+
+    private fun isStyleIdentifierPart(char: Char): Boolean =
+        char.isLetterOrDigit() || char == '_' || char == '-'
 
     companion object {
         private val KEYWORDS = setOf(
@@ -237,6 +293,13 @@ class TypecekLexer : LexerBase() {
             "type",
             "undefined",
             "var"
+        )
+
+        private val TYPECEK_KEYWORDS = setOf(
+            "as",
+            "else",
+            "from",
+            "in"
         )
     }
 }

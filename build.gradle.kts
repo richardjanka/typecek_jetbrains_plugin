@@ -5,7 +5,7 @@ plugins {
 }
 
 group = "sk.typecek"
-version = "0.1.3"
+version = "0.2.0"
 
 repositories {
     mavenCentral()
@@ -21,6 +21,7 @@ kotlin {
 dependencies {
     intellijPlatform {
         webstorm("2026.1.1")
+        bundledPlugin("JavaScript")
         pluginVerifier()
     }
 }
@@ -61,7 +62,7 @@ intellijPlatform {
 tasks {
     patchPluginXml {
         changeNotes = """
-            Improved native syntax highlighting for Typecek host code, TypeScript-like code, strings, comments, and HTML-like tags.
+            Delegate host-code highlighting to native WebStorm TypeScript, HTML, CSS, and SCSS highlighters, while highlighting Typecek tags separately.
         """.trimIndent()
     }
 }

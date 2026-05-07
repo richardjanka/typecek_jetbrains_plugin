@@ -36,7 +36,7 @@ This starts a WebStorm 2026.1.1 sandbox with the plugin installed.
 ./gradlew buildPlugin
 ```
 
-Then install `build/distributions/typecek-jetbrains-0.1.3.zip` in WebStorm with Settings | Plugins | Install Plugin from Disk.
+Then install `build/distributions/typecek-jetbrains-0.2.0.zip` in WebStorm with Settings | Plugins | Install Plugin from Disk.
 
 ## Publish
 
@@ -48,7 +48,7 @@ The first JetBrains Marketplace upload must be done manually:
    ./gradlew buildPlugin
    ```
 
-2. Upload `build/distributions/typecek-jetbrains-0.1.3.zip` in JetBrains Marketplace with Add new plugin.
+2. Upload `build/distributions/typecek-jetbrains-0.2.0.zip` in JetBrains Marketplace with Add new plugin.
 
 For later versions, configure signing and a Marketplace token through Gradle properties or environment variables:
 
