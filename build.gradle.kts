@@ -1,11 +1,11 @@
 plugins {
     id("java")
-    id("org.jetbrains.kotlin.jvm") version "2.0.21"
+    id("org.jetbrains.kotlin.jvm") version "2.3.0"
     id("org.jetbrains.intellij.platform") version "2.16.0"
 }
 
 group = "sk.typecek"
-version = "0.1.0"
+version = "0.1.3"
 
 repositories {
     mavenCentral()
@@ -20,8 +20,7 @@ kotlin {
 
 dependencies {
     intellijPlatform {
-        intellijIdeaCommunity("2025.1")
-        bundledPlugin("com.intellij.java")
+        webstorm("2026.1.1")
         pluginVerifier()
     }
 }
@@ -33,8 +32,8 @@ intellijPlatform {
         description = """
             JetBrains IDE support for Typecek typed templates.
             Provides .tc file recognition, syntax highlighting, tag completions,
-            hover documentation, basic template diagnostics, and navigation for
-            template file references.
+            hover documentation, Typecek language-server diagnostics, type-aware
+            completions, and navigation for template and TypeScript references.
         """.trimIndent()
         version = project.version.toString()
 
@@ -62,7 +61,7 @@ intellijPlatform {
 tasks {
     patchPluginXml {
         changeNotes = """
-            Initial Typecek JetBrains plugin MVP.
+            Improved native syntax highlighting for Typecek host code, TypeScript-like code, strings, comments, and HTML-like tags.
         """.trimIndent()
     }
 }

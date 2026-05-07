@@ -7,6 +7,10 @@ open class TypecekTokenType(debugName: String) : IElementType(debugName, Typecek
 
 object TypecekTokenTypes {
     val TEXT = TypecekTokenType("TEXT")
+    val KEYWORD = TypecekTokenType("KEYWORD")
+    val COMMENT = TypecekTokenType("COMMENT")
+    val HTML_TAG = TypecekTokenType("HTML_TAG")
+    val HTML_ATTRIBUTE = TypecekTokenType("HTML_ATTRIBUTE")
     val TAG_OPEN = TypecekTokenType("TAG_OPEN")
     val TAG_CLOSE = TypecekTokenType("TAG_CLOSE")
     val IDENTIFIER = TypecekTokenType("IDENTIFIER")

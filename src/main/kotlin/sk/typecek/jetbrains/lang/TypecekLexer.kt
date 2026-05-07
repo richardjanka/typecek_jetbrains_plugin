@@ -12,6 +12,7 @@ class TypecekLexer : LexerBase() {
     private var tokenEnd = 0
     private var tokenType: IElementType? = null
     private var inTag = false
+    private var inHtmlTag = false
 
     override fun start(buffer: CharSequence, startOffset: Int, endOffset: Int, initialState: Int) {
         this.buffer = buffer
@@ -20,10 +21,15 @@ class TypecekLexer : LexerBase() {
         tokenStart = startOffset
         tokenEnd = startOffset
         inTag = initialState == 1
+        inHtmlTag = initialState == 2
         advance()
     }
 
-    override fun getState(): Int = if (inTag) 1 else 0
+    override fun getState(): Int = when {
+        inTag -> 1
+        inHtmlTag -> 2
+        else -> 0
+    }
     override fun getTokenType(): IElementType? = tokenType
     override fun getTokenStart(): Int = tokenStart
     override fun getTokenEnd(): Int = tokenEnd
@@ -55,12 +61,80 @@ class TypecekLexer : LexerBase() {
     }
 
     private fun readTextToken(): IElementType {
-        var i = tokenStart
-        while (i < endOffset && !matches(i, "{{")) {
-            i++
+        val c = buffer[tokenStart]
+
+        if (c.isWhitespace()) {
+            tokenEnd = tokenStart + 1
+            while (tokenEnd < endOffset && buffer[tokenEnd].isWhitespace() && !matches(tokenEnd, "{{")) {
+                tokenEnd++
+            }
+            return TypecekTokenTypes.WHITESPACE
         }
-        tokenEnd = i
-        return TypecekTokenTypes.TEXT
+
+        if (matches(tokenStart, "//")) {
+            tokenEnd = tokenStart + 2
+            while (tokenEnd < endOffset && buffer[tokenEnd] != '\n' && !matches(tokenEnd, "{{")) {
+                tokenEnd++
+            }
+            return TypecekTokenTypes.COMMENT
+        }
+
+        if (matches(tokenStart, "/*")) {
+            tokenEnd = tokenStart + 2
+            while (tokenEnd < endOffset && !matches(tokenEnd, "*/") && !matches(tokenEnd, "{{")) {
+                tokenEnd++
+            }
+            if (matches(tokenEnd, "*/")) tokenEnd += 2
+            return TypecekTokenTypes.COMMENT
+        }
+
+        if (c == '"' || c == '\'' || c == '`') {
+            return readQuotedString(c)
+        }
+
+        if (c == '<') {
+            tokenEnd = tokenStart + 1
+            inHtmlTag = true
+            return TypecekTokenTypes.HTML_TAG
+        }
+
+        if (inHtmlTag && c == '>') {
+            tokenEnd = tokenStart + 1
+            inHtmlTag = false
+            return TypecekTokenTypes.HTML_TAG
+        }
+
+        if (c.isDigit()) {
+            tokenEnd = tokenStart + 1
+            while (tokenEnd < endOffset && (buffer[tokenEnd].isDigit() || buffer[tokenEnd] == '.')) {
+                tokenEnd++
+            }
+            return TypecekTokenTypes.NUMBER
+        }
+
+        if (c.isLetter() || c == '_' || c == '$') {
+            tokenEnd = tokenStart + 1
+            while (tokenEnd < endOffset) {
+                val next = buffer[tokenEnd]
+                if (!next.isLetterOrDigit() && next !in setOf('_', '$', '-', ':')) {
+                    break
+                }
+                tokenEnd++
+            }
+
+            val value = buffer.subSequence(tokenStart, tokenEnd).toString()
+            return when {
+                value in KEYWORDS -> TypecekTokenTypes.KEYWORD
+                inHtmlTag -> TypecekTokenTypes.HTML_ATTRIBUTE
+                else -> TypecekTokenTypes.IDENTIFIER
+            }
+        }
+
+        tokenEnd = tokenStart + 1
+        return when (c) {
+            '#', '/', '>', '<', '=', '!', '?', ':', '.', ',', ';', '(', ')', '{', '}', '[', ']', '|', '&', '+', '-', '*', '%' -> TypecekTokenTypes.OPERATOR
+            else -> TypecekTokenTypes.TEXT
+        }
     }
 
     private fun readTagToken(): IElementType {
@@ -74,15 +148,7 @@ class TypecekLexer : LexerBase() {
         }
 
         if (c == '"' || c == '\'') {
-            val quote = c
-            tokenEnd = tokenStart + 1
-            while (tokenEnd < endOffset) {
-                val current = buffer[tokenEnd]
-                tokenEnd++
-                if (current == quote && buffer.getOrNull(tokenEnd - 2) != '\\') {
-                    break
-                }
-            }
+            readQuotedString(c)
             return TypecekTokenTypes.STRING
         }
 
@@ -118,6 +184,59 @@ class TypecekLexer : LexerBase() {
         return value.indices.all { buffer[offset + it] == value[it] }
     }
 
+    private fun readQuotedString(quote: Char): IElementType {
+        tokenEnd = tokenStart + 1
+        while (tokenEnd < endOffset) {
+            if (matches(tokenEnd, "{{")) break
+            val current = buffer[tokenEnd]
+            tokenEnd++
+            if (current == quote && buffer.getOrNull(tokenEnd - 2) != '\\') {
+                break
+            }
+        }
+        return TypecekTokenTypes.STRING
+    }
+
     private fun CharSequence.getOrNull(index: Int): Char? =
         if (index in 0 until length) this[index] else null
+
+    companion object {
+        private val KEYWORDS = setOf(
+            "as",
+            "async",
+            "await",
+            "break",
+            "case",
+            "catch",
+            "class",
+            "const",
+            "continue",
+            "default",
+            "else",
+            "enum",
+            "export",
+            "extends",
+            "false",
+            "finally",
+            "for",
+            "from",
+            "function",
+            "if",
+            "import",
+            "in",
+            "interface",
+            "let",
+            "new",
+            "null",
+            "of",
+            "return",
+            "static",
+            "switch",
+            "true",
+            "try",
+            "type",
+            "undefined",
+            "var"
+        )
+    }
 }

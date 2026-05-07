@@ -8,12 +8,13 @@ JetBrains IDE support for [Typecek](https://github.com/rousek/typecek), a typed 
 - Typecek tag syntax highlighting
 - tag and directive completion
 - hover documentation for Typecek tags
+- TypeScript-aware Typecek diagnostics, property completions, hover type info, and go to definition through the bundled Typecek language server
 - navigation for quoted template references in `{{#import}}`, `{{#layout}}`, and `{{> partial}}`
 - basic diagnostics for unclosed or unmatched `{{ ... }}` tag delimiters
 
 ## Status
 
-This plugin provides the editor foundation for Typecek templates. Full TypeScript-driven diagnostics, property completions, and type-aware navigation are planned as a follow-up through a Typecek CLI or language-server integration.
+This plugin bundles the same Typecek language server used by the VS Code extension. It requires Node.js to be available. If WebStorm cannot find Node, set `TYPECEK_NODE_PATH` to the absolute path of your Node executable.
 
 ## Build
 
@@ -27,13 +28,15 @@ This plugin provides the editor foundation for Typecek templates. Full TypeScrip
 ./gradlew runIde
 ```
 
+This starts a WebStorm 2026.1.1 sandbox with the plugin installed.
+
 ## Install From Disk
 
 ```bash
 ./gradlew buildPlugin
 ```
 
-Then install `build/distributions/typecek-jetbrains-0.1.0.zip` in a JetBrains IDE with Settings | Plugins | Install Plugin from Disk.
+Then install `build/distributions/typecek-jetbrains-0.1.3.zip` in WebStorm with Settings | Plugins | Install Plugin from Disk.
 
 ## Publish
 
@@ -45,7 +48,7 @@ The first JetBrains Marketplace upload must be done manually:
    ./gradlew buildPlugin
    ```
 
-2. Upload `build/distributions/typecek-jetbrains-0.1.0.zip` in JetBrains Marketplace with Add new plugin.
+2. Upload `build/distributions/typecek-jetbrains-0.1.3.zip` in JetBrains Marketplace with Add new plugin.
 
 For later versions, configure signing and a Marketplace token through Gradle properties or environment variables:
 
@@ -59,7 +62,9 @@ export ORG_GRADLE_PROJECT_intellijPlatformSigningPrivateKeyPassword="..."
 
 ## Next Steps
 
-The remaining high-value feature is full TypeScript-driven diagnostics and completions. The current plugin is structured so that an external Typecek CLI or language-server-backed implementation can be added without replacing the file type, highlighting, completion, hover, or navigation foundation.
+- Add plugin settings UI for Node path and Typecek language-server options.
+- Add automated IDE tests for LSP startup and `.tc` language features.
+- Revisit embedded HTML/TypeScript highlighting parity with the VS Code TextMate grammars.
 
 ## License
 

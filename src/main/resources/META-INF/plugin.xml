@@ -1,6 +1,7 @@
 <idea-plugin>
     <depends>com.intellij.modules.platform</depends>
     <depends>com.intellij.modules.lang</depends>
+    <depends>com.intellij.modules.lsp</depends>
 
     <extensions defaultExtensionNs="com.intellij">
         <fileType
@@ -23,15 +24,7 @@
             language="Typecek"
             implementationClass="sk.typecek.jetbrains.annotator.TypecekAnnotator" />
 
-        <completion.contributor
-            language="Typecek"
-            implementationClass="sk.typecek.jetbrains.completion.TypecekCompletionContributor" />
-
-        <lang.documentationProvider
-            language="Typecek"
-            implementationClass="sk.typecek.jetbrains.documentation.TypecekDocumentationProvider" />
-
-        <gotoDeclarationHandler
-            implementation="sk.typecek.jetbrains.navigation.TypecekGotoDeclarationHandler" />
+        <platform.lsp.serverSupportProvider
+            implementation="sk.typecek.jetbrains.lsp.TypecekLspServerSupportProvider" />
     </extensions>
 </idea-plugin>

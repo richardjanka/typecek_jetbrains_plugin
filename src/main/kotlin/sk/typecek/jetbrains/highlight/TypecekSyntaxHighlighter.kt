@@ -17,6 +17,10 @@ class TypecekSyntaxHighlighter : SyntaxHighlighter {
         when (tokenType) {
             TypecekTokenTypes.TAG_OPEN,
             TypecekTokenTypes.TAG_CLOSE -> DELIMITER_KEYS
+            TypecekTokenTypes.KEYWORD -> KEYWORD_KEYS
+            TypecekTokenTypes.COMMENT -> COMMENT_KEYS
+            TypecekTokenTypes.HTML_TAG -> HTML_TAG_KEYS
+            TypecekTokenTypes.HTML_ATTRIBUTE -> HTML_ATTRIBUTE_KEYS
             TypecekTokenTypes.IDENTIFIER -> IDENTIFIER_KEYS
             TypecekTokenTypes.STRING -> STRING_KEYS
             TypecekTokenTypes.NUMBER -> NUMBER_KEYS
@@ -34,6 +38,22 @@ class TypecekSyntaxHighlighter : SyntaxHighlighter {
         val IDENTIFIER = TextAttributesKey.createTextAttributesKey(
             "TYPECEK_IDENTIFIER",
             DefaultLanguageHighlighterColors.IDENTIFIER
+        )
+        val KEYWORD = TextAttributesKey.createTextAttributesKey(
+            "TYPECEK_KEYWORD",
+            DefaultLanguageHighlighterColors.KEYWORD
+        )
+        val COMMENT = TextAttributesKey.createTextAttributesKey(
+            "TYPECEK_COMMENT",
+            DefaultLanguageHighlighterColors.LINE_COMMENT
+        )
+        val HTML_TAG = TextAttributesKey.createTextAttributesKey(
+            "TYPECEK_HTML_TAG",
+            DefaultLanguageHighlighterColors.MARKUP_TAG
+        )
+        val HTML_ATTRIBUTE = TextAttributesKey.createTextAttributesKey(
+            "TYPECEK_HTML_ATTRIBUTE",
+            DefaultLanguageHighlighterColors.MARKUP_ATTRIBUTE
         )
         val STRING = TextAttributesKey.createTextAttributesKey(
             "TYPECEK_STRING",
@@ -54,6 +74,10 @@ class TypecekSyntaxHighlighter : SyntaxHighlighter {
 
         private val DELIMITER_KEYS = arrayOf(DELIMITER)
         private val IDENTIFIER_KEYS = arrayOf(IDENTIFIER)
+        private val KEYWORD_KEYS = arrayOf(KEYWORD)
+        private val COMMENT_KEYS = arrayOf(COMMENT)
+        private val HTML_TAG_KEYS = arrayOf(HTML_TAG)
+        private val HTML_ATTRIBUTE_KEYS = arrayOf(HTML_ATTRIBUTE)
         private val STRING_KEYS = arrayOf(STRING)
         private val NUMBER_KEYS = arrayOf(NUMBER)
         private val OPERATOR_KEYS = arrayOf(OPERATOR)
