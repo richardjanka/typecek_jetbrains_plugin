@@ -23,6 +23,10 @@ JetBrains IDE support for [Typecek](https://github.com/rousek/typecek), a typed 
 - Settings panel under **Settings → Languages & Frameworks → Typecek** (Node.js path, type-check options, hover/completion toggles)
 - TypeScript-aware Typecek diagnostics, property completions, and hover type info through the bundled Typecek language server
 
+## Compatibility
+
+Requires an IntelliJ-based IDE 2026.2 or newer (`since-build` 262). The plugin has no hard dependency on the JavaScript plugin: on IDEs without it (e.g. IntelliJ IDEA Community) `.tc` files still get Typecek tag highlighting and the language server, only the native TypeScript/HTML/SCSS host highlighting is unavailable. LSP features require the platform LSP module (Ultimate/WebStorm/PhpStorm/PyCharm Pro etc.).
+
 ## Status
 
 This plugin bundles the same Typecek language server used by the VS Code extension. It requires Node.js to be available. Configure the path in **Settings → Languages & Frameworks → Typecek**, or fall back to the `TYPECEK_NODE_PATH` environment variable. If neither is set, the plugin tries `/opt/homebrew/bin/node`, `/usr/local/bin/node`, `/usr/bin/node`, and finally `node` on `PATH`. If nothing is found, a balloon notification with a "Open Settings" action is shown when you open a `.tc` file.
@@ -51,7 +55,7 @@ OVERWRITE_TESTDATA=true ./gradlew test
 ./gradlew runIde
 ```
 
-This starts a WebStorm 2026.1.1 sandbox with the plugin installed.
+This starts a WebStorm 2026.2.1 sandbox with the plugin installed.
 
 ## Install From Disk
 
@@ -59,7 +63,7 @@ This starts a WebStorm 2026.1.1 sandbox with the plugin installed.
 ./gradlew buildPlugin
 ```
 
-Then install `build/distributions/typecek-jetbrains-0.3.0.zip` in WebStorm with **Settings → Plugins → Install Plugin from Disk**.
+Then install `build/distributions/typecek-jetbrains-0.3.2.zip` in WebStorm with **Settings → Plugins → Install Plugin from Disk**.
 
 ## Publish
 
@@ -71,7 +75,7 @@ The first JetBrains Marketplace upload must be done manually:
    ./gradlew buildPlugin
    ```
 
-2. Upload `build/distributions/typecek-jetbrains-0.3.0.zip` in JetBrains Marketplace with **Add new plugin**.
+2. Upload `build/distributions/typecek-jetbrains-0.3.2.zip` in JetBrains Marketplace with **Add new plugin**.
 
 For later versions, configure signing and a Marketplace token through Gradle properties or environment variables:
 

@@ -1,0 +1,6 @@
+<idea-plugin>
+    <extensions defaultExtensionNs="com.intellij">
+        <platform.lsp.integrationProvider
+            implementation="sk.typecek.jetbrains.lsp.TypecekLspIntegrationProvider" />
+    </extensions>
+</idea-plugin>

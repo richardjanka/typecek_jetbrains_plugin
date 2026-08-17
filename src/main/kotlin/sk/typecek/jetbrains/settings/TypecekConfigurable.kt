@@ -1,6 +1,6 @@
 package sk.typecek.jetbrains.settings
 
-import com.intellij.openapi.fileChooser.FileChooserDescriptorFactory
+import com.intellij.openapi.fileChooser.FileChooserDescriptor
 import com.intellij.openapi.options.Configurable
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.ui.TextFieldWithBrowseButton
@@ -14,12 +14,10 @@ import javax.swing.JPanel
 
 class TypecekConfigurable(private val project: Project) : Configurable {
     private val nodePathField = TextFieldWithBrowseButton().apply {
-        addBrowseFolderListener(
-            "Select Node.js Executable",
-            "Path to the Node.js binary used to run the Typecek language server",
-            project,
-            FileChooserDescriptorFactory.createSingleFileDescriptor()
-        )
+        val descriptor = FileChooserDescriptor(true, false, false, false, false, false)
+            .withTitle("Select Node.js Executable")
+            .withDescription("Path to the Node.js binary used to run the Typecek language server")
+        addBrowseFolderListener(project, descriptor)
     }
     private val typecheckEnabled = JBCheckBox("Enable type-checking diagnostics")
     private val typecheckDebounceField = JBTextField()

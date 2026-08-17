@@ -5,8 +5,7 @@
 
     <depends>com.intellij.modules.platform</depends>
     <depends>com.intellij.modules.lang</depends>
-    <depends>com.intellij.modules.lsp</depends>
-    <depends>com.intellij.modules.javascript</depends>
+    <depends optional="true" config-file="typecek-lsp.xml">com.intellij.modules.lsp</depends>
 
     <extensions defaultExtensionNs="com.intellij">
         <fileType
@@ -36,9 +35,6 @@
         <lang.documentationProvider
             language="Typecek"
             implementationClass="sk.typecek.jetbrains.documentation.TypecekTypeDocumentationProvider" />
-
-        <platform.lsp.serverSupportProvider
-            implementation="sk.typecek.jetbrains.lsp.TypecekLspServerSupportProvider" />
 
         <psi.referenceContributor
             language="Typecek"

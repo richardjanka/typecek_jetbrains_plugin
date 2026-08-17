@@ -7,7 +7,7 @@ plugins {
 }
 
 group = "sk.typecek"
-version = "0.3.0"
+version = "0.3.2"
 
 repositories {
     mavenCentral()
@@ -17,13 +17,12 @@ repositories {
 }
 
 kotlin {
-    jvmToolchain(17)
+    jvmToolchain(21)
 }
 
 dependencies {
     intellijPlatform {
-        webstorm("2026.1.1")
-        bundledPlugin("JavaScript")
+        webstorm("2026.2.1")
         pluginVerifier()
         testFramework(TestFrameworkType.Platform)
     }
@@ -48,12 +47,18 @@ intellijPlatform {
         version = project.version.toString()
 
         ideaVersion {
-            sinceBuild = "251"
+            sinceBuild = "262"
         }
 
         vendor {
             name = "Typecek"
             url = "https://github.com/rousek/typecek"
+        }
+    }
+
+    pluginVerification {
+        ides {
+            recommended()
         }
     }
 
@@ -71,6 +76,16 @@ intellijPlatform {
 tasks {
     patchPluginXml {
         changeNotes = """
+            <h3>0.3.2</h3>
+            <ul>
+                <li>Removed the hard dependency on the JavaScript plugin (<code>com.intellij.modules.javascript</code>), which no longer resolves in 2026.2 IDEs. The plugin now installs in any IntelliJ-based IDE; TypeScript/HTML/SCSS host highlighting inside <code>.tc</code> files is used when the corresponding plugins are present.</li>
+                <li>Migrated to the renamed LSP API (<code>LspIntegrationProvider</code> / <code>ProjectWideLspClientDescriptor</code>) to drop deprecated API usages. Minimum supported IDE version is now 2026.2.</li>
+            </ul>
+            <h3>0.3.1</h3>
+            <ul>
+                <li>LSP support is now an optional dependency, so the plugin installs on IntelliJ IDEA Community and other IDEs without the LSP module (LSP features only activate where the module is present).</li>
+                <li>Replaced deprecated <code>TextAttributesKey.createTextAttributesKey(name, TextAttributes)</code> calls with platform color-key fallbacks; replaced deprecated file-chooser APIs in the Settings panel.</li>
+            </ul>
             <h3>0.3.0</h3>
             <ul>
                 <li>Real PSI parser: every Typecek tag becomes a typed PSI node, blocks (#if/#for/#with/#switch/#layout/#raw) wrap as BLOCK_STATEMENT.</li>

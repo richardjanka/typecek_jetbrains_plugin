@@ -10,8 +10,11 @@ import com.intellij.openapi.application.PathManager
 import com.intellij.openapi.options.ShowSettingsUtil
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.vfs.VirtualFile
-import com.intellij.platform.lsp.api.ProjectWideLspServerDescriptor
-import com.intellij.platform.lsp.api.LspServerSupportProvider
+import com.intellij.openapi.util.IconLoader
+import com.intellij.platform.lsp.api.LspClient
+import com.intellij.platform.lsp.api.LspIntegrationProvider
+import com.intellij.platform.lsp.api.ProjectWideLspClientDescriptor
+import com.intellij.platform.lsp.api.lsWidget.LspClientWidgetItem
 import org.eclipse.lsp4j.ConfigurationItem
 import sk.typecek.jetbrains.TypecekFileType
 import sk.typecek.jetbrains.settings.TypecekConfigurable
@@ -19,15 +22,22 @@ import sk.typecek.jetbrains.settings.TypecekSettings
 import java.nio.file.Files
 import java.nio.file.Path
 
-class TypecekLspServerSupportProvider : LspServerSupportProvider {
-    override fun fileOpened(project: Project, file: VirtualFile, serverStarter: LspServerSupportProvider.LspServerStarter) {
+class TypecekLspIntegrationProvider : LspIntegrationProvider {
+    override fun fileOpened(project: Project, file: VirtualFile, clientStarter: LspIntegrationProvider.LspClientStarter) {
         if (file.fileType == TypecekFileType.INSTANCE) {
-            serverStarter.ensureServerStarted(TypecekLspServerDescriptor(project))
+            clientStarter.ensureClientStarted(TypecekLspClientDescriptor(project))
         }
+    }
+
+    override fun createWidgetItem(lspClient: LspClient, currentFile: VirtualFile?): LspClientWidgetItem =
+        LspClientWidgetItem(lspClient, currentFile, TYPECEK_ICON, TypecekConfigurable::class.java)
+
+    private companion object {
+        val TYPECEK_ICON = IconLoader.getIcon("/icons/typecek.svg", TypecekLspIntegrationProvider::class.java)
     }
 }
 
-private class TypecekLspServerDescriptor(project: Project) : ProjectWideLspServerDescriptor(project, "Typecek") {
+private class TypecekLspClientDescriptor(project: Project) : ProjectWideLspClientDescriptor(project, "Typecek") {
     override fun isSupportedFile(file: VirtualFile): Boolean = file.fileType == TypecekFileType.INSTANCE
 
     override fun getLanguageId(file: VirtualFile): String =

@@ -4,12 +4,9 @@ import com.intellij.lexer.Lexer
 import com.intellij.openapi.editor.DefaultLanguageHighlighterColors
 import com.intellij.openapi.editor.HighlighterColors
 import com.intellij.openapi.editor.colors.TextAttributesKey
-import com.intellij.openapi.editor.markup.TextAttributes
 import com.intellij.openapi.fileTypes.SyntaxHighlighter
 import com.intellij.psi.TokenType
 import com.intellij.psi.tree.IElementType
-import java.awt.Color
-import java.awt.Font
 import sk.typecek.jetbrains.lang.TypecekLexer
 import sk.typecek.jetbrains.lang.TypecekTokenTypes
 
@@ -51,51 +48,51 @@ class TypecekSyntaxHighlighter(private val hostHighlighter: SyntaxHighlighter? =
         )
         val TEMPLATE_DELIMITER = TextAttributesKey.createTextAttributesKey(
             "TYPECEK_TEMPLATE_DELIMITER",
-            color(0x89, 0xDD, 0xFF)
+            DefaultLanguageHighlighterColors.MARKUP_TAG
         )
         val IDENTIFIER = TextAttributesKey.createTextAttributesKey(
             "TYPECEK_IDENTIFIER",
-            color(0xEE, 0xFF, 0xFF)
+            DefaultLanguageHighlighterColors.IDENTIFIER
         )
         val KEYWORD = TextAttributesKey.createTextAttributesKey(
             "TYPECEK_KEYWORD",
-            color(0xC7, 0x92, 0xEA, Font.BOLD)
+            DefaultLanguageHighlighterColors.KEYWORD
         )
         val TEMPLATE_DIRECTIVE = TextAttributesKey.createTextAttributesKey(
             "TYPECEK_TEMPLATE_DIRECTIVE",
-            color(0xC7, 0x92, 0xEA, Font.BOLD)
+            DefaultLanguageHighlighterColors.KEYWORD
         )
         val PROPERTY = TextAttributesKey.createTextAttributesKey(
             "TYPECEK_PROPERTY",
-            color(0xFF, 0xCB, 0x6B)
+            DefaultLanguageHighlighterColors.INSTANCE_FIELD
         )
         val COMMENT = TextAttributesKey.createTextAttributesKey(
             "TYPECEK_COMMENT",
-            color(0x54, 0x6E, 0x7A, Font.ITALIC)
+            DefaultLanguageHighlighterColors.BLOCK_COMMENT
         )
         val HTML_TAG = TextAttributesKey.createTextAttributesKey(
             "TYPECEK_HTML_TAG",
-            color(0xF0, 0x71, 0x78)
+            DefaultLanguageHighlighterColors.MARKUP_TAG
         )
         val HTML_ATTRIBUTE = TextAttributesKey.createTextAttributesKey(
             "TYPECEK_HTML_ATTRIBUTE",
-            color(0xFF, 0xCB, 0x6B)
+            DefaultLanguageHighlighterColors.MARKUP_ATTRIBUTE
         )
         val STRING = TextAttributesKey.createTextAttributesKey(
             "TYPECEK_STRING",
-            color(0xC3, 0xE8, 0x8D)
+            DefaultLanguageHighlighterColors.STRING
         )
         val NUMBER = TextAttributesKey.createTextAttributesKey(
             "TYPECEK_NUMBER",
-            color(0xF7, 0x8C, 0x6C)
+            DefaultLanguageHighlighterColors.NUMBER
         )
         val OPERATOR = TextAttributesKey.createTextAttributesKey(
             "TYPECEK_OPERATOR",
-            color(0x89, 0xDD, 0xFF)
+            DefaultLanguageHighlighterColors.OPERATION_SIGN
         )
         val DOT = TextAttributesKey.createTextAttributesKey(
             "TYPECEK_DOT",
-            color(0x89, 0xDD, 0xFF)
+            DefaultLanguageHighlighterColors.DOT
         )
         val BAD_CHARACTER = TextAttributesKey.createTextAttributesKey(
             "TYPECEK_BAD_CHARACTER",
@@ -103,11 +100,11 @@ class TypecekSyntaxHighlighter(private val hostHighlighter: SyntaxHighlighter? =
         )
         val STYLE_KEYWORD = TextAttributesKey.createTextAttributesKey(
             "TYPECEK_STYLE_KEYWORD",
-            color(0xC7, 0x92, 0xEA)
+            DefaultLanguageHighlighterColors.KEYWORD
         )
         val STYLE_PROPERTY = TextAttributesKey.createTextAttributesKey(
             "TYPECEK_STYLE_PROPERTY",
-            color(0xB2, 0xCC, 0xFF)
+            DefaultLanguageHighlighterColors.INSTANCE_FIELD
         )
 
         private val TEMPLATE_DELIMITER_KEYS = arrayOf(TEMPLATE_DELIMITER)
@@ -124,8 +121,5 @@ class TypecekSyntaxHighlighter(private val hostHighlighter: SyntaxHighlighter? =
         private val DOT_KEYS = arrayOf(DOT)
         private val BAD_CHARACTER_KEYS = arrayOf(BAD_CHARACTER)
         private val EMPTY_KEYS = emptyArray<TextAttributesKey>()
-
-        private fun color(red: Int, green: Int, blue: Int, fontType: Int = Font.PLAIN): TextAttributes =
-            TextAttributes(Color(red, green, blue), null, null, null, fontType)
     }
 }

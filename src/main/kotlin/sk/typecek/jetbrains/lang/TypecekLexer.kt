@@ -12,6 +12,7 @@ class TypecekLexer(private val hostKind: TypecekHostKind = TypecekHostKind.Plain
     private var tokenStart = 0
     private var tokenEnd = 0
     private var tokenType: IElementType? = null
+    private var tokenState = 0
     private var inTag = false
     private var inHtmlTag = false
     private var inHtmlTagName = false
@@ -22,16 +23,20 @@ class TypecekLexer(private val hostKind: TypecekHostKind = TypecekHostKind.Plain
         this.endOffset = endOffset
         tokenStart = startOffset
         tokenEnd = startOffset
-        inTag = initialState == 1
-        inHtmlTag = initialState == 2
-        inHtmlTagName = false
+        inTag = initialState == STATE_TAG
+        inHtmlTag = initialState == STATE_HTML_TAG || initialState == STATE_HTML_TAG_NAME
+        inHtmlTagName = initialState == STATE_HTML_TAG_NAME
         advance()
     }
 
-    override fun getState(): Int = when {
-        inTag -> 1
-        inHtmlTag -> 2
-        else -> 0
+    /** State at the start of the current token, so that `start(buffer, tokenStart, end, state)` re-lexes it identically. */
+    override fun getState(): Int = tokenState
+
+    private fun currentState(): Int = when {
+        inTag -> STATE_TAG
+        inHtmlTag && inHtmlTagName -> STATE_HTML_TAG_NAME
+        inHtmlTag -> STATE_HTML_TAG
+        else -> STATE_INITIAL
     }
     override fun getTokenType(): IElementType? = tokenType
     override fun getTokenStart(): Int = tokenStart
@@ -41,6 +46,7 @@ class TypecekLexer(private val hostKind: TypecekHostKind = TypecekHostKind.Plain
 
     override fun advance() {
         tokenStart = tokenEnd
+        tokenState = currentState()
         if (tokenStart >= endOffset) {
             tokenType = null
             return
@@ -276,6 +282,11 @@ class TypecekLexer(private val hostKind: TypecekHostKind = TypecekHostKind.Plain
         char.isLetterOrDigit() || char == '_' || char == '-'
 
     companion object {
+        private const val STATE_INITIAL = 0
+        private const val STATE_TAG = 1
+        private const val STATE_HTML_TAG = 2
+        private const val STATE_HTML_TAG_NAME = 3
+
         private val KEYWORDS = setOf(
             "as",
             "async",
